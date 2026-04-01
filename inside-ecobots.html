@@ -1,0 +1,1044 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgriSmart - Inside EcoBots</title>
+    <style>
+        body {
+            background: linear-gradient(135deg, #0a2f4d 0%, #041e36 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            margin: 0;
+            padding: 20px;
+        }
+        
+        .iphone {
+            position: relative;
+            width: 380px;
+            height: 760px;
+            background: #111;
+            border-radius: 50px;
+            box-shadow: 
+                0 40px 60px rgba(0,0,0,0.4),
+                0 0 0 8px #2a2a2a,
+                0 0 0 12px #3a3a3a;
+        }
+        
+        .screen {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            right: 12px;
+            bottom: 12px;
+            background: #000;
+            border-radius: 40px;
+            overflow: hidden;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.8);
+        }
+        
+        .dynamic-island {
+            position: absolute;
+            top: 18px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 120px;
+            height: 35px;
+            background: #0f0f0f;
+            border-radius: 25px;
+            z-index: 30;
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+            padding: 0 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.6);
+            border: 1px solid #2a2a2a;
+            backdrop-filter: blur(5px);
+        }
+        
+        .camera {
+            width: 14px;
+            height: 14px;
+            background: #222;
+            border-radius: 50%;
+            border: 2px solid #3a3a3a;
+            box-shadow: inset 0 2px 3px rgba(0,0,0,0.8);
+        }
+        
+        .sensor {
+            width: 50px;
+            height: 8px;
+            background: #1a1a1a;
+            border-radius: 5px;
+            border: 1px solid #2a2a2a;
+        }
+        
+        .side-button {
+            position: absolute;
+            width: 4px;
+            height: 75px;
+            background: #2a2a2a;
+            left: -8px;
+            top: 140px;
+            border-radius: 4px 0 0 4px;
+            box-shadow: -2px 2px 8px rgba(0,0,0,0.3);
+        }
+        
+        .side-button.volume-up {
+            top: 230px;
+            height: 60px;
+        }
+        
+        .side-button.volume-down {
+            top: 305px;
+            height: 60px;
+        }
+        
+        .side-button.right {
+            left: auto;
+            right: -8px;
+            border-radius: 0 4px 4px 0;
+            height: 90px;
+            top: 230px;
+        }
+        
+        .wallpaper {
+            width: 100%;
+            height: 100%;
+            background-image: url('index.jpg');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .wallpaper::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(0,30,60,0.7), rgba(0,20,40,0.8));
+            z-index: 1;
+        }
+        
+        .content {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            padding: 0 15px;
+            overflow-y: auto;
+            scrollbar-width: thin;
+            scrollbar-color: #2196f3 #0a2a4a;
+        }
+
+        .content::-webkit-scrollbar {
+            width: 5px;
+        }
+
+        .content::-webkit-scrollbar-track {
+            background: #0a2a4a;
+            border-radius: 10px;
+        }
+
+        .content::-webkit-scrollbar-thumb {
+            background: #2196f3;
+            border-radius: 10px;
+            border: 1px solid #64b5f6;
+        }
+        
+        .status-bar {
+            padding: 22px 5px 10px;
+            display: flex;
+            justify-content: space-between;
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+            text-shadow: 0 2px 5px rgba(0,0,0,0.5);
+            margin-bottom: 5px;
+            position: sticky;
+            top: 0;
+            background: rgba(0,20,40,0.6);
+            backdrop-filter: blur(10px);
+            z-index: 20;
+            border-radius: 0 0 20px 20px;
+        }
+        
+        .back-link {
+            margin: 10px 0 15px;
+            display: inline-block;
+        }
+        
+        .back-button {
+            background: rgba(33, 150, 243, 0.9);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 40px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            border: 2px solid white;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            backdrop-filter: blur(5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        .back-button:hover {
+            background: #1976d2;
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(33, 150, 243, 0.5);
+        }
+        
+        .main-card {
+            background: rgba(10, 30, 50, 0.7);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 40px;
+            padding: 28px 22px;
+            border: 2px solid rgba(33, 150, 243, 0.6);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+            margin-bottom: 25px;
+        }
+
+        .icon-large {
+            font-size: 80px;
+            text-align: center;
+            margin-bottom: 15px;
+            filter: drop-shadow(0 10px 25px #2196f3);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .section-title {
+            font-size: 28px;
+            font-weight: 800;
+            color: #2196f3;
+            margin-bottom: 10px;
+            text-align: center;
+            text-shadow: 0 4px 20px rgba(33, 150, 243, 0.6);
+            line-height: 1.3;
+        }
+
+        .subtitle {
+            font-size: 16px;
+            line-height: 1.5;
+            margin-bottom: 25px;
+            text-align: center;
+            color: white;
+            background: rgba(33, 150, 243, 0.25);
+            padding: 16px 12px;
+            border-radius: 30px;
+            border: 2px solid #2196f3;
+            font-weight: 500;
+        }
+
+        .highlight-text {
+            background: rgba(0, 20, 40, 0.5);
+            border-radius: 25px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-left: 6px solid #2196f3;
+            border-right: 1px solid #2196f3;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+        }
+
+        .highlight-text p {
+            font-size: 15px;
+            line-height: 1.7;
+            color: white;
+            margin-bottom: 12px;
+            text-shadow: 0 1px 3px black;
+        }
+
+        .highlight-text strong {
+            color: #2196f3;
+            font-weight: 700;
+            background: rgba(0,0,0,0.5);
+            padding: 2px 8px;
+            border-radius: 20px;
+        }
+
+        .section-subtitle {
+            font-size: 24px;
+            color: #2196f3;
+            margin: 25px 0 18px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 700;
+            background: rgba(0,0,0,0.3);
+            padding: 12px 18px;
+            border-radius: 40px;
+            border: 2px solid #2196f3;
+        }
+
+        .tech-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin: 20px 0;
+        }
+
+        .tech-item {
+            background: rgba(0, 30, 60, 0.6);
+            padding: 16px 12px;
+            border-radius: 25px;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border: 2px solid #2196f3;
+            color: white;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .tech-item:hover {
+            background: rgba(33, 150, 243, 0.3);
+            transform: translateX(5px);
+        }
+
+        .tech-item span {
+            font-size: 22px;
+        }
+
+        .capabilities-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .capability-item {
+            background: rgba(0, 30, 60, 0.5);
+            border-radius: 28px;
+            padding: 18px;
+            border: 2px solid rgba(33, 150, 243, 0.5);
+            transition: all 0.3s ease;
+        }
+
+        .capability-item:hover {
+            background: rgba(33, 150, 243, 0.15);
+            transform: translateX(8px);
+            border-color: #2196f3;
+        }
+
+        .capability-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .capability-icon {
+            font-size: 28px;
+            margin-right: 12px;
+        }
+
+        .capability-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #2196f3;
+        }
+
+        .capability-desc {
+            font-size: 14px;
+            line-height: 1.6;
+            margin-left: 40px;
+            color: white;
+        }
+
+        .benefits-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin: 20px 0;
+        }
+
+        .benefit-item {
+            background: rgba(0, 30, 60, 0.5);
+            padding: 16px 10px;
+            border-radius: 25px;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border: 2px solid #2196f3;
+            color: white;
+            font-weight: 600;
+        }
+
+        .benefit-item span {
+            font-size: 22px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin: 25px 0;
+        }
+
+        .stat-box {
+            background: linear-gradient(165deg, #1565c0, #2196f3);
+            padding: 18px 10px;
+            border-radius: 25px;
+            text-align: center;
+            border: 3px solid white;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.4);
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: 900;
+            color: white;
+            margin-bottom: 5px;
+            text-shadow: 0 2px 5px black;
+        }
+
+        .stat-label {
+            font-size: 13px;
+            color: white;
+            font-weight: 700;
+            line-height: 1.4;
+        }
+
+        .quote-box {
+            background: linear-gradient(145deg, rgba(33, 150, 243, 0.2), rgba(25, 118, 210, 0.3));
+            border-radius: 35px;
+            padding: 25px;
+            margin: 25px 0;
+            border: 3px dashed #64b5f6;
+            text-align: center;
+        }
+
+        .quote-icon {
+            font-size: 40px;
+            margin-bottom: 10px;
+        }
+
+        .quote-text {
+            font-size: 16px;
+            font-style: italic;
+            line-height: 1.8;
+            margin-bottom: 15px;
+            color: white;
+            font-weight: 500;
+        }
+
+        .quote-author {
+            color: #2196f3;
+            font-weight: 700;
+            font-size: 16px;
+            background: rgba(0,0,0,0.5);
+            display: inline-block;
+            padding: 8px 20px;
+            border-radius: 40px;
+            border: 2px solid #2196f3;
+        }
+
+        .action-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin: 25px 0 20px;
+        }
+
+        .action-btn {
+            background: linear-gradient(145deg, #2196f3, #1565c0);
+            color: white;
+            border: none;
+            padding: 18px;
+            border-radius: 50px;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            border: 3px solid white;
+            transition: all 0.3s ease;
+            width: 100%;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+        }
+
+        .action-btn:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 35px #2196f3;
+        }
+
+        .action-btn.secondary {
+            background: transparent;
+            border: 3px solid #2196f3;
+            color: #2196f3;
+        }
+
+        .action-btn.secondary:hover {
+            background: rgba(33, 150, 243, 0.2);
+            color: white;
+            border-color: white;
+        }
+
+        .camera-lens {
+            position: absolute;
+            bottom: 15px;
+            right: 15px;
+            width: 45px;
+            height: 45px;
+            background: #1a1a1a;
+            border-radius: 50%;
+            border: 3px solid #333;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.7);
+            z-index: 25;
+        }
+        
+        .camera-lens::after {
+            content: "";
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 22px;
+            height: 22px;
+            background: #2196f3;
+            border-radius: 50%;
+            box-shadow: 0 0 25px #2196f3;
+            border: 2px solid #64b5f6;
+        }
+        
+        .camera-lens::before {
+            content: "";
+            position: absolute;
+            top: 4px;
+            left: 4px;
+            width: 7px;
+            height: 7px;
+            background: rgba(255,255,255,0.3);
+            border-radius: 50%;
+            z-index: 26;
+        }
+
+        .info {
+            position: absolute;
+            bottom: -40px;
+            left: 0;
+            right: 0;
+            text-align: center;
+            color: white;
+            font-size: 14px;
+            font-weight: 500;
+            text-shadow: 0 2px 8px black;
+            background: rgba(0,30,60,0.7);
+            padding: 8px 20px;
+            border-radius: 40px;
+            width: fit-content;
+            margin: 0 auto;
+            border: 2px solid #2196f3;
+        }
+        /* Contul Meu - în locul camerei */
+.account-section {
+    position: absolute;
+    bottom: 15px;
+    right: 15px;
+    z-index: 40;
+    cursor: pointer;
+}
+
+.account-button {
+    width: 55px;
+    height: 55px;
+    background: linear-gradient(145deg, #4caf50, #2e7d32);
+    border-radius: 50%;
+    border: 3px solid white;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.5), 0 0 20px #4caf50;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    transition: all 0.3s ease;
+    animation: glow 2s infinite;
+}
+
+.account-button:hover {
+    transform: scale(1.1);
+    box-shadow: 0 0 30px #4caf50;
+}
+
+@keyframes glow {
+    0% { box-shadow: 0 0 10px #4caf50; }
+    50% { box-shadow: 0 0 25px #81c784; }
+    100% { box-shadow: 0 0 10px #4caf50; }
+}
+
+/* Modal pentru Cont */
+.modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0,0,0,0.8);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+}
+
+.modal.active {
+    display: flex;
+}
+
+.modal-content {
+    background: rgba(27, 94, 32, 0.95);
+    backdrop-filter: blur(20px);
+    border-radius: 40px;
+    padding: 30px 25px;
+    width: 280px;
+    border: 3px solid #4caf50;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+    position: relative;
+}
+
+.modal-close {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    background: rgba(255,255,255,0.2);
+    border: 2px solid white;
+    border-radius: 50%;
+    width: 35px;
+    height: 35px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 18px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.modal-close:hover {
+    background: #ff4444;
+    transform: scale(1.1);
+}
+
+.profile-header {
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+.profile-avatar {
+    width: 90px;
+    height: 90px;
+    background: linear-gradient(145deg, #4caf50, #2e7d32);
+    border-radius: 50%;
+    border: 4px solid white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 50px;
+    margin: 0 auto 15px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+}
+
+.profile-name {
+    font-size: 24px;
+    font-weight: 800;
+    color: #81c784;
+    margin-bottom: 5px;
+}
+
+.profile-email {
+    color: rgba(255,255,255,0.7);
+    font-size: 14px;
+}
+
+.profile-stats {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+    margin: 25px 0;
+    text-align: center;
+}
+
+.profile-stat {
+    background: rgba(255,255,255,0.1);
+    border-radius: 25px;
+    padding: 15px 10px;
+    border: 2px solid #4caf50;
+}
+
+.profile-stat-value {
+    font-size: 28px;
+    font-weight: 800;
+    color: #81c784;
+    margin-bottom: 5px;
+}
+
+.profile-stat-label {
+    color: white;
+    font-size: 12px;
+}
+
+.profile-info-item {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 15px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 30px;
+    margin-bottom: 10px;
+    border: 2px solid #4caf50;
+}
+
+.profile-info-icon {
+    width: 40px;
+    height: 40px;
+    background: #4caf50;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    border: 2px solid white;
+}
+
+.profile-info-text {
+    flex: 1;
+    color: white;
+}
+
+.profile-info-label {
+    font-size: 12px;
+    color: rgba(255,255,255,0.6);
+    margin-bottom: 2px;
+}
+
+.profile-info-value {
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.logout-btn {
+    background: #ff4444;
+    color: white;
+    border: none;
+    padding: 16px;
+    border-radius: 40px;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    border: 3px solid white;
+    width: 100%;
+    margin-top: 20px;
+    transition: all 0.3s ease;
+}
+
+.logout-btn:hover {
+    background: #cc0000;
+    transform: translateY(-3px);
+    box-shadow: 0 10px 25px #ff4444;
+}
+    </style>
+</head>
+<body>
+    <div class="iphone">
+        <div class="screen">
+            <div class="dynamic-island">
+                <div class="camera"></div>
+                <div class="sensor"></div>
+            </div>
+            
+            <div class="wallpaper">
+                <div class="content">
+                    <div class="status-bar">
+                        <span>9:41</span>
+                        <span>📶 🔋 96%</span>
+                    </div>
+                    
+                    <div class="back-link">
+                        <a href="javascript:window.close()" class="back-button">← Înapoi la AgriSmart</a>
+                    </div>
+                    
+                    <div class="main-card">
+                        <div class="icon-large">🤖</div>
+                        <h1 class="section-title">Inside EcoBots</h1>
+                        
+                        <div class="subtitle">
+                            Robotica ecologică pentru agricultura viitorului
+                        </div>
+
+                        <div class="highlight-text">
+                            <p><strong>Inside EcoBots</strong> este o secțiune dedicată tehnologiilor inteligente și roboților agricoli care ajută fermierii să lucreze mai eficient, mai sustenabil și mai precis.</p>
+                            <p>Agricultura modernă nu mai înseamnă doar utilaje mari, ci și sisteme inteligente capabile să analizeze date, să ia decizii și să optimizeze producția.</p>
+                        </div>
+
+                        <div class="highlight-text" style="border-left-color: #64b5f6;">
+                            <p><strong>EcoBots</strong> sunt roboți proiectați special pentru a reduce impactul asupra mediului, economisind resurse și eliminând risipa. Aceștia pot lucra autonom sau împreună cu fermierii pentru a automatiza procesele agricole.</p>
+                        </div>
+
+                        <div class="section-subtitle">
+                            <span>⚙️</span> Ce sunt EcoBots?
+                        </div>
+
+                        <div class="highlight-text">
+                            <p>EcoBots sunt sisteme robotice inteligente care folosesc:</p>
+                        </div>
+
+                        <div class="tech-grid">
+                            <div class="tech-item"><span>🧠</span> Inteligență artificială</div>
+                            <div class="tech-item"><span>📊</span> Machine learning</div>
+                            <div class="tech-item"><span>📡</span> Senzori de mediu</div>
+                            <div class="tech-item"><span>📷</span> Camere inteligente</div>
+                            <div class="tech-item"><span>🛰️</span> GPS de precizie</div>
+                            <div class="tech-item"><span>💻</span> Cloud computing</div>
+                        </div>
+
+                        <div class="highlight-text">
+                            <p>Acești roboți pot analiza solul, plantele și condițiile meteo pentru a oferi recomandări sau pentru a acționa automat.</p>
+                        </div>
+
+                        <div class="section-subtitle">
+                            <span>🌱</span> Ce pot face EcoBots?
+                        </div>
+
+                        <div class="capabilities-list">
+                            <div class="capability-item">
+                                <div class="capability-header">
+                                    <span class="capability-icon">🌾</span>
+                                    <span class="capability-title">Monitorizarea culturilor</span>
+                                </div>
+                                <div class="capability-desc">
+                                    Roboții pot detecta boli ale plantelor sau lipsa nutrienților folosind camere și AI.
+                                </div>
+                            </div>
+
+                            <div class="capability-item">
+                                <div class="capability-header">
+                                    <span class="capability-icon">💧</span>
+                                    <span class="capability-title">Irigare inteligentă</span>
+                                </div>
+                                <div class="capability-desc">
+                                    Sistemele automate pot uda doar zonele care au nevoie, economisind apă.
+                                </div>
+                            </div>
+
+                            <div class="capability-item">
+                                <div class="capability-header">
+                                    <span class="capability-icon">🐛</span>
+                                    <span class="capability-title">Combaterea dăunătorilor</span>
+                                </div>
+                                <div class="capability-desc">
+                                    EcoBots pot identifica dăunătorii și pot aplica tratamente doar unde este necesar.
+                                </div>
+                            </div>
+
+                            <div class="capability-item">
+                                <div class="capability-header">
+                                    <span class="capability-icon">🌱</span>
+                                    <span class="capability-title">Plantare automată</span>
+                                </div>
+                                <div class="capability-desc">
+                                    Roboții pot planta semințe la distanțe perfecte pentru o creștere optimă.
+                                </div>
+                            </div>
+
+                            <div class="capability-item">
+                                <div class="capability-header">
+                                    <span class="capability-icon">📊</span>
+                                    <span class="capability-title">Colectare date agricole</span>
+                                </div>
+                                <div class="capability-desc">
+                                    Toate informațiile sunt colectate și analizate pentru a îmbunătăți deciziile fermierilor.
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="section-subtitle">
+                            <span>📡</span> Tehnologiile din spatele EcoBots
+                        </div>
+
+                        <div class="tech-grid">
+                            <div class="tech-item"><span>📱</span> IoT</div>
+                            <div class="tech-item"><span>☁️</span> Cloud computing</div>
+                            <div class="tech-item"><span>📈</span> Predictive analytics</div>
+                            <div class="tech-item"><span>🚁</span> Drone agricole</div>
+                            <div class="tech-item"><span>⚡</span> Automatizări smart</div>
+                            <div class="tech-item"><span>🤖</span> Robotică avansată</div>
+                        </div>
+
+                        <div class="highlight-text">
+                            <p>Aceste tehnologii transformă agricultura într-un sistem digital și eficient.</p>
+                        </div>
+
+                        <div class="stats-grid">
+                            <div class="stat-box">
+                                <div class="stat-value">-45%</div>
+                                <div class="stat-label">Consum apă</div>
+                            </div>
+                            <div class="stat-box">
+                                <div class="stat-value">-60%</div>
+                                <div class="stat-label">Pesticide</div>
+                            </div>
+                            <div class="stat-box">
+                                <div class="stat-value">+35%</div>
+                                <div class="stat-label">Productivitate</div>
+                            </div>
+                            <div class="stat-box">
+                                <div class="stat-value">-50%</div>
+                                <div class="stat-label">Muncă fizică</div>
+                            </div>
+                        </div>
+
+                        <div class="section-subtitle">
+                            <span>🌍</span> Beneficii pentru mediu
+                        </div>
+
+                        <div class="benefits-grid">
+                            <div class="benefit-item"><span>🌿</span> Reducerea pesticidelor</div>
+                            <div class="benefit-item"><span>💧</span> Economisirea apei</div>
+                            <div class="benefit-item"><span>🌫️</span> Reducerea emisiilor</div>
+                            <div class="benefit-item"><span>🌱</span> Protejarea solului</div>
+                            <div class="benefit-item"><span>⛽</span> Consum combustibil redus</div>
+                            <div class="benefit-item"><span>🦋</span> Protejarea biodiversității</div>
+                        </div>
+
+                        <div class="section-subtitle">
+                            <span>📊</span> Beneficii pentru fermieri
+                        </div>
+
+                        <div class="benefits-grid">
+                            <div class="benefit-item"><span>💰</span> Reducerea costurilor</div>
+                            <div class="benefit-item"><span>⚡</span> Eficiență crescută</div>
+                            <div class="benefit-item"><span>📈</span> Decizii bazate pe date</div>
+                            <div class="benefit-item"><span>💪</span> Reducerea muncii fizice</div>
+                            <div class="benefit-item"><span>📊</span> Productivitate mai mare</div>
+                            <div class="benefit-item"><span>🎯</span> Precizie sporită</div>
+                        </div>
+
+                        <div class="quote-box">
+                            <div class="quote-icon">🤖</div>
+                            <div class="quote-text">
+                                "Roboții ecologici nu înlocuiesc fermierii, ci le oferă superputeri pentru a cultiva mai inteligent și mai sustenabil."
+                            </div>
+                            <div class="quote-author">— Future of Farming Institute</div>
+                        </div>
+
+                        <div class="action-buttons">
+                            <button class="action-btn" onclick="alert('🤖 Configurare EcoBots începută!')">
+                                Configurează EcoBots
+                            </button>
+                            <button class="action-btn secondary" onclick="alert('📡 Demonstrație live programată!')">
+                                Solicită demonstrație
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <!-- Contul Meu - în locul camerei -->
+                <div class="account-section" onclick="openAccountModal()">
+                <div class="account-button">👤</div>
+            </div>
+            <!-- Modal Cont -->
+<div class="modal" id="accountModal" onclick="closeModalOnClick(event)">
+    <div class="modal-content">
+        <div class="modal-close" onclick="closeAccountModal()">✕</div>
+        
+        <div class="profile-header">
+            <div class="profile-avatar">🌱</div>
+            <div class="profile-name">Ion Popescu</div>
+            <div class="profile-email">ion.popescu@agrismart.ro</div>
+        </div>
+
+        <div class="profile-stats">
+            <div class="profile-stat">
+                <div class="profile-stat-value">124</div>
+                <div class="profile-stat-label">Zile activ</div>
+            </div>
+            <div class="profile-stat">
+                <div class="profile-stat-value">47</div>
+                <div class="profile-stat-label">Plante</div>
+            </div>
+        </div>
+
+        <div class="profile-info-item">
+            <div class="profile-info-icon">📍</div>
+            <div class="profile-info-text">
+                <div class="profile-info-label">Locație</div>
+                <div class="profile-info-value">București, România</div>
+            </div>
+        </div>
+
+        <div class="profile-info-item">
+            <div class="profile-info-icon">🌱</div>
+            <div class="profile-info-text">
+                <div class="profile-info-label">Tip grădină</div>
+                <div class="profile-info-value">Legume & Flori</div>
+            </div>
+        </div>
+
+        <div class="profile-info-item">
+            <div class="profile-info-icon">📅</div>
+            <div class="profile-info-text">
+                <div class="profile-info-label">Membru din</div>
+                <div class="profile-info-value">Martie 2024</div>
+            </div>
+        </div>
+
+        <button class="logout-btn" onclick="logout()">Deconectare</button>
+    </div>
+</div>
+                
+                
+        </div>
+    </div>
+        
+        <div class="side-button"></div>
+        <div class="side-button volume-up"></div>
+        <div class="side-button volume-down"></div>
+        <div class="side-button right"></div>
+        
+        <div class="info">🤖 Inside EcoBots • AgriSmart</div>
+    </div>
+    <script>
+    // Funcții pentru cont
+    function openAccountModal() {
+        document.getElementById('accountModal').classList.add('active');
+    }
+
+    function closeAccountModal() {
+        document.getElementById('accountModal').classList.remove('active');
+    }
+
+    function closeModalOnClick(event) {
+        if (event.target === document.getElementById('accountModal')) {
+            closeAccountModal();
+        }
+    }
+
+    function logout() {
+        if (confirm('Ești sigur că vrei să te deconectezi?')) {
+            alert('👋 Te-ai deconectat cu succes!');
+            closeAccountModal();
+            // Poți redirecționa către pagina de login
+            // window.location.href = 'login.html';
+        }
+    }
+</script>
+</body>
+</html>

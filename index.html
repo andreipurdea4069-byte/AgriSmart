@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgriSmart - iPhone App</title>
+    <style>
+        body {
+            background: linear-gradient(135deg, #1a4d2a 0%, #0a3a1a 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            margin: 0;
+            padding: 20px;
+        }
+        
+        .iphone {
+            position: relative;
+            width: 360px;
+            height: 720px;
+            background: #111;
+            border-radius: 50px;
+            box-shadow: 
+                0 40px 60px rgba(0,0,0,0.4),
+                0 0 0 8px #2a2a2a,
+                0 0 0 12px #3a3a3a;
+        }
+        
+        .screen {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            right: 12px;
+            bottom: 12px;
+            background: #000;
+            border-radius: 40px;
+            overflow: hidden;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.8);
+        }
+        
+        .dynamic-island {
+            position: absolute;
+            top: 18px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 120px;
+            height: 35px;
+            background: #0f0f0f;
+            border-radius: 25px;
+            z-index: 20;
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+            padding: 0 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.6);
+            border: 1px solid #2a2a2a;
+            backdrop-filter: blur(5px);
+        }
+        
+        .camera {
+            width: 14px;
+            height: 14px;
+            background: #222;
+            border-radius: 50%;
+            border: 2px solid #3a3a3a;
+            box-shadow: inset 0 2px 3px rgba(0,0,0,0.8);
+        }
+        
+        .sensor {
+            width: 50px;
+            height: 8px;
+            background: #1a1a1a;
+            border-radius: 5px;
+            border: 1px solid #2a2a2a;
+        }
+        
+        .side-button {
+            position: absolute;
+            width: 4px;
+            height: 75px;
+            background: #2a2a2a;
+            left: -8px;
+            top: 140px;
+            border-radius: 4px 0 0 4px;
+            box-shadow: -2px 2px 8px rgba(0,0,0,0.3);
+        }
+        
+        .side-button.volume-up {
+            top: 230px;
+            height: 60px;
+        }
+        
+        .side-button.volume-down {
+            top: 305px;
+            height: 60px;
+        }
+        
+        .side-button.right {
+            left: auto;
+            right: -8px;
+            border-radius: 0 4px 4px 0;
+            height: 90px;
+            top: 230px;
+        }
+        
+        .wallpaper {
+            width: 100%;
+            height: 100%;
+            background-image: url('index.jpg');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .wallpaper::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 20, 0, 0.4);
+            z-index: 1;
+        }
+        
+        .content {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            padding: 0 18px;
+        }
+        
+        .status-bar {
+            padding: 22px 5px 10px;
+            display: flex;
+            justify-content: space-between;
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+            text-shadow: 0 2px 5px rgba(0,0,0,0.5);
+            margin-bottom: 5px;
+        }
+        
+        .app-title {
+            text-align: center;
+            margin: 5px 0 25px;
+        }
+        
+        .app-title a {
+            text-decoration: none;
+        }
+        
+        .app-title h1 {
+            color: white;
+            font-size: 32px;
+            font-weight: 700;
+            margin: 0;
+            text-shadow: 0 4px 15px #4caf50;
+            background: rgba(0, 30, 0, 0.5);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            display: inline-block;
+            padding: 12px 35px;
+            border-radius: 40px;
+            border: 1px solid rgba(255,255,255,0.2);
+            letter-spacing: 1.5px;
+            box-shadow: 0 8px 25px rgba(76, 175, 80, 0.3);
+            transition: all 0.3s ease;
+        }
+        
+        .app-title h1:hover {
+            transform: scale(1.02);
+            box-shadow: 0 12px 35px rgba(76, 175, 80, 0.5);
+        }
+        
+        .sections-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            margin: 10px 0 85px;
+            overflow-y: auto;
+            padding-right: 5px;
+        }
+        
+        .sections-container::-webkit-scrollbar {
+            width: 4px;
+        }
+        
+        .sections-container::-webkit-scrollbar-thumb {
+            background: rgba(255,255,255,0.3);
+            border-radius: 10px;
+        }
+        
+        .section-card {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border-radius: 28px;
+            padding: 22px 20px;
+            border: 1px solid rgba(255,255,255,0.25);
+            box-shadow: 0 10px 30px rgba(0, 30, 0, 0.3);
+            transition: all 0.3s ease;
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            text-decoration: none;
+        }
+        
+        .section-card:hover {
+            transform: translateY(-3px);
+            background: rgba(255, 255, 255, 0.25);
+            box-shadow: 0 15px 35px rgba(76, 175, 80, 0.4);
+            border-color: rgba(255,255,255,0.4);
+        }
+        
+        .card-icon {
+            font-size: 36px;
+            filter: drop-shadow(0 4px 8px rgba(0,0,0,0.3));
+            min-width: 50px;
+            text-align: center;
+        }
+        
+        .card-content {
+            flex: 1;
+        }
+        
+        .card-title {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 6px;
+            text-shadow: 0 2px 5px rgba(0,0,0,0.3);
+            letter-spacing: 0.3px;
+            color: white;
+        }
+        
+        .card-description {
+            font-size: 13px;
+            opacity: 0.9;
+            line-height: 1.4;
+            color: rgba(255,255,255,0.9);
+        }
+        
+        .card-badge {
+            background: rgba(76, 175, 80, 0.4);
+            padding: 5px 12px;
+            border-radius: 30px;
+            font-size: 12px;
+            font-weight: 600;
+            border: 1px solid rgba(255,255,255,0.2);
+            white-space: nowrap;
+            color: white;
+        }
+        
+        .regenerative-card {
+            background: linear-gradient(135deg, rgba(46, 125, 50, 0.4), rgba(27, 94, 32, 0.5));
+            border: 2px solid rgba(255,255,255,0.3);
+        }
+        
+        .ecobots-card {
+            background: linear-gradient(135deg, rgba(33, 150, 243, 0.3), rgba(25, 118, 210, 0.4));
+        }
+        
+        .garden-card {
+            background: linear-gradient(135deg, rgba(255, 152, 0, 0.3), rgba(245, 124, 0, 0.4));
+        }
+        
+        .knowledge-card {
+            background: linear-gradient(135deg, rgba(156, 39, 176, 0.3), rgba(123, 31, 162, 0.4));
+        }
+        
+        .bottom-nav {
+            background: rgba(10, 30, 10, 0.65);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            margin: 0 0 22px 0;
+            padding: 12px 12px;
+            border-radius: 40px;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            border: 1px solid rgba(255,255,255,0.2);
+            box-shadow: 0 -5px 30px rgba(0,0,0,0.4), 0 10px 20px rgba(0, 50, 0, 0.3);
+            position: relative;
+            z-index: 10;
+        }
+        
+        .nav-item {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 30px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 14px;
+            font-weight: 600;
+            gap: 6px;
+            padding: 12px 8px;
+            border: 1px solid rgba(255,255,255,0.1);
+            transition: all 0.3s ease;
+            text-align: center;
+            line-height: 1.3;
+            backdrop-filter: blur(5px);
+            text-decoration: none;
+        }
+        
+        .nav-item:hover {
+            background: rgba(76, 175, 80, 0.4);
+            transform: translateY(-2px);
+            border-color: #4caf50;
+            box-shadow: 0 5px 15px rgba(76, 175, 80, 0.3);
+        }
+        
+        .nav-item.active {
+            background: linear-gradient(135deg, #4caf50, #2e7d32);
+            border: 1px solid #81c784;
+            box-shadow: 0 5px 20px #4caf50;
+        }
+        
+        .nav-item span {
+            font-size: 24px;
+            filter: drop-shadow(0 2px 5px rgba(0,0,0,0.3));
+        }
+        
+        .camera-lens {
+            position: absolute;
+            bottom: 25px;
+            right: 25px;
+            width: 50px;
+            height: 50px;
+            background: #1a1a1a;
+            border-radius: 50%;
+            border: 3px solid #333;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.7);
+            z-index: 25;
+        }
+        
+        .camera-lens::after {
+            content: "";
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 24px;
+            height: 24px;
+            background: #2e7d32;
+            border-radius: 50%;
+            box-shadow: 0 0 25px #4caf50;
+            border: 2px solid #81c784;
+        }
+        
+        .camera-lens::before {
+            content: "";
+            position: absolute;
+            top: 5px;
+            left: 5px;
+            width: 8px;
+            height: 8px;
+            background: rgba(255,255,255,0.3);
+            border-radius: 50%;
+            z-index: 26;
+        }
+        
+        .info {
+            position: absolute;
+            bottom: -45px;
+            left: 0;
+            right: 0;
+            text-align: center;
+            color: white;
+            font-size: 15px;
+            font-weight: 500;
+            text-shadow: 0 2px 8px rgba(0,0,0,0.7);
+        }
+        
+        @media (max-width: 400px) {
+            .iphone {
+                transform: scale(0.9);
+            }
+        }
+        /* Contul Meu - în locul camerei */
+.account-section {
+    position: absolute;
+    bottom: 15px;
+    right: 15px;
+    z-index: 40;
+    cursor: pointer;
+}
+
+.account-button {
+    width: 55px;
+    height: 55px;
+    background: linear-gradient(145deg, #4caf50, #2e7d32);
+    border-radius: 50%;
+    border: 3px solid white;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.5), 0 0 20px #4caf50;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    transition: all 0.3s ease;
+    animation: glow 2s infinite;
+}
+
+.account-button:hover {
+    transform: scale(1.1);
+    box-shadow: 0 0 30px #4caf50;
+}
+
+@keyframes glow {
+    0% { box-shadow: 0 0 10px #4caf50; }
+    50% { box-shadow: 0 0 25px #81c784; }
+    100% { box-shadow: 0 0 10px #4caf50; }
+}
+
+/* Modal pentru Cont */
+.modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0,0,0,0.8);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+}
+
+.modal.active {
+    display: flex;
+}
+
+.modal-content {
+    background: rgba(27, 94, 32, 0.95);
+    backdrop-filter: blur(20px);
+    border-radius: 40px;
+    padding: 30px 25px;
+    width: 280px;
+    border: 3px solid #4caf50;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+    position: relative;
+}
+
+.modal-close {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    background: rgba(255,255,255,0.2);
+    border: 2px solid white;
+    border-radius: 50%;
+    width: 35px;
+    height: 35px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 18px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.modal-close:hover {
+    background: #ff4444;
+    transform: scale(1.1);
+}
+
+.profile-header {
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+.profile-avatar {
+    width: 90px;
+    height: 90px;
+    background: linear-gradient(145deg, #4caf50, #2e7d32);
+    border-radius: 50%;
+    border: 4px solid white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 50px;
+    margin: 0 auto 15px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+}
+
+.profile-name {
+    font-size: 24px;
+    font-weight: 800;
+    color: #81c784;
+    margin-bottom: 5px;
+}
+
+.profile-email {
+    color: rgba(255,255,255,0.7);
+    font-size: 14px;
+}
+
+.profile-stats {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+    margin: 25px 0;
+    text-align: center;
+}
+
+.profile-stat {
+    background: rgba(255,255,255,0.1);
+    border-radius: 25px;
+    padding: 15px 10px;
+    border: 2px solid #4caf50;
+}
+
+.profile-stat-value {
+    font-size: 28px;
+    font-weight: 800;
+    color: #81c784;
+    margin-bottom: 5px;
+}
+
+.profile-stat-label {
+    color: white;
+    font-size: 12px;
+}
+
+.profile-info-item {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 15px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 30px;
+    margin-bottom: 10px;
+    border: 2px solid #4caf50;
+}
+
+.profile-info-icon {
+    width: 40px;
+    height: 40px;
+    background: #4caf50;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    border: 2px solid white;
+}
+
+.profile-info-text {
+    flex: 1;
+    color: white;
+}
+
+.profile-info-label {
+    font-size: 12px;
+    color: rgba(255,255,255,0.6);
+    margin-bottom: 2px;
+}
+
+.profile-info-value {
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.logout-btn {
+    background: #ff4444;
+    color: white;
+    border: none;
+    padding: 16px;
+    border-radius: 40px;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    border: 3px solid white;
+    width: 100%;
+    margin-top: 20px;
+    transition: all 0.3s ease;
+}
+
+.logout-btn:hover {
+    background: #cc0000;
+    transform: translateY(-3px);
+    box-shadow: 0 10px 25px #ff4444;
+}
+    </style>
+</head>
+<body>
+    <div class="iphone">
+        <div class="screen">
+            <div class="dynamic-island">
+                <div class="camera"></div>
+                <div class="sensor"></div>
+            </div>
+            
+            <div class="wallpaper">
+                <div class="content">
+                    <div class="status-bar">
+                        <span>9:41</span>
+                        <span>📶 🔋 96%</span>
+                    </div>
+                    
+                    <div class="app-title">
+                        <a href="agrismart-home.html" target="_blank">
+                            <h1>🌎 AgriSmart</h1>
+                        </a>
+                    </div>
+                    
+                    <div class="sections-container">
+                        <!-- Secțiunea 1: Regenerative Farming -->
+                        <a href="regenerative-farming.html" target="_blank" class="section-card regenerative-card">
+                            <div class="card-icon">🌿</div>
+                            <div class="card-content">
+                                <div class="card-title">Regenerative Farming</div>
+                                <div class="card-description">Tehnici sustenabile pentru sol sănătos și culturi bogate</div>
+                            </div>
+                            <div class="card-badge">Activ</div>
+                        </a>
+                        
+                        <!-- Secțiunea 2: Inside EcoBots -->
+                        <a href="inside-ecobots.html" target="_blank" class="section-card ecobots-card">
+                            <div class="card-icon">🤖</div>
+                            <div class="card-content">
+                                <div class="card-title">Inside EcoBots</div>
+                                <div class="card-description">Explorează robotica ecologică și automatizările inteligente</div>
+                            </div>
+                            <div class="card-badge">Nou</div>
+                        </a>
+                        
+                        <!-- Secțiunea 3: Farm My EcoGarden -->
+                        <a href="farm-ecogarden.html" target="_blank" class="section-card garden-card">
+                            <div class="card-icon">🏡</div>
+                            <div class="card-content">
+                                <div class="card-title">Farm My EcoGarden</div>
+                                <div class="card-description">Gestionează-ți grădina ecologică cu tehnologie smart</div>
+                            </div>
+                            <div class="card-badge">În curs</div>
+                        </a>
+                        
+                        <!-- Secțiunea 4: Grow Knowledge -->
+                        <a href="grow-knowledge.html" target="_blank" class="section-card knowledge-card">
+                            <div class="card-icon">📚</div>
+                            <div class="card-content">
+                                <div class="card-title">Grow Knowledge</div>
+                                <div class="card-description">Resurse educaționale și ghiduri pentru agricultură modernă</div>
+                            </div>
+                            <div class="card-badge">24 articole</div>
+                        </a>
+                    </div>
+                    
+                    <!-- Bottom Navigation -->
+                    <div class="bottom-nav">
+                        <a href="agrismart-home.html" target="_blank" class="nav-item active">
+                            <span>🏠</span>
+                            Home
+                        </a>
+                        <a href="ai-assistance.html" target="_blank" class="nav-item">
+                            <span>🤖</span>
+                            AI Assistance
+                        </a>
+                        <a href="my-garden.html" target="_blank" class="nav-item">
+                            <span>🌻</span>
+                            My Garden
+                        </a>
+                    </div>
+                </div>
+                <!-- Contul Meu - în locul camerei -->
+<div class="account-section" onclick="openAccountModal()">
+    <div class="account-button">👤</div>
+</div>
+<!-- Modal Cont -->
+<div class="modal" id="accountModal" onclick="closeModalOnClick(event)">
+    <div class="modal-content">
+        <div class="modal-close" onclick="closeAccountModal()">✕</div>
+        
+        <div class="profile-header">
+            <div class="profile-avatar">🌱</div>
+            <div class="profile-name">Ion Popescu</div>
+            <div class="profile-email">ion.popescu@agrismart.ro</div>
+        </div>
+
+        <div class="profile-stats">
+            <div class="profile-stat">
+                <div class="profile-stat-value">124</div>
+                <div class="profile-stat-label">Zile activ</div>
+            </div>
+            <div class="profile-stat">
+                <div class="profile-stat-value">47</div>
+                <div class="profile-stat-label">Plante</div>
+            </div>
+        </div>
+
+        <div class="profile-info-item">
+            <div class="profile-info-icon">📍</div>
+            <div class="profile-info-text">
+                <div class="profile-info-label">Locație</div>
+                <div class="profile-info-value">București, România</div>
+            </div>
+        </div>
+
+        <div class="profile-info-item">
+            <div class="profile-info-icon">🌱</div>
+            <div class="profile-info-text">
+                <div class="profile-info-label">Tip grădină</div>
+                <div class="profile-info-value">Legume & Flori</div>
+            </div>
+        </div>
+
+        <div class="profile-info-item">
+            <div class="profile-info-icon">📅</div>
+            <div class="profile-info-text">
+                <div class="profile-info-label">Membru din</div>
+                <div class="profile-info-value">Martie 2024</div>
+            </div>
+        </div>
+
+        <button class="logout-btn" onclick="logout()">Deconectare</button>
+    </div>
+</div>
+                
+                
+            </div>
+        </div>
+        
+        <!-- Butoane laterale -->
+        <div class="side-button"></div>
+        <div class="side-button volume-up"></div>
+        <div class="side-button volume-down"></div>
+        <div class="side-button right"></div>
+        
+        <div class="info">AgriSmart v2.0 • iPhone Edition</div>
+    </div>
+    <script>
+    // Funcții pentru cont
+    function openAccountModal() {
+        document.getElementById('accountModal').classList.add('active');
+    }
+
+    function closeAccountModal() {
+        document.getElementById('accountModal').classList.remove('active');
+    }
+
+    function closeModalOnClick(event) {
+        if (event.target === document.getElementById('accountModal')) {
+            closeAccountModal();
+        }
+    }
+
+    function logout() {
+        if (confirm('Ești sigur că vrei să te deconectezi?')) {
+            alert('👋 Te-ai deconectat cu succes!');
+            closeAccountModal();
+            // Poți redirecționa către pagina de login
+            // window.location.href = 'login.html';
+        }
+    }
+</script>
+</body>
+</html>
